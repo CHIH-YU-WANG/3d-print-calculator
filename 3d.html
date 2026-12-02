@@ -7,13 +7,13 @@
 
   <!-- iOS Safari PWA 特別設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="列印成本">
   <link rel="apple-touch-icon" href="icon.svg">
 
   <!-- Manifest 連結 -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#ffffff">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,105 +21,300 @@
     body {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
-      background-color: #0f172a;
-      color: #f8fafc;
+      background-color: #f4f5f7; /* 類電商淺灰底色 */
+      color: #1f2937;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
+    input[type="number"] {
+      user-select: auto;
+    }
+    /* 移除數字輸入框預設上下箭頭 */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans">
-  <div class="max-w-md w-full mx-auto p-4 flex-1 flex flex-col justify-between">
-    <!-- 標題欄 -->
-    <header class="py-4 text-center border-b border-slate-800">
-      <h1 class="text-xl font-bold tracking-wide text-indigo-400">3D 列印成本計算器</h1>
-      <p class="text-xs text-slate-400 mt-1">X2D + AMS Pro 專用估算</p>
-    </header>
+<body class="min-h-screen flex flex-col font-sans antialiased">
 
-    <!-- 主要內容區塊 -->
-    <main class="my-auto py-4 space-y-5">
-      <!-- 總成本顯示面板 -->
-      <div class="bg-gradient-to-br from-indigo-900/60 to-slate-800 border border-indigo-500/30 rounded-2xl p-5 text-center shadow-lg">
-        <div class="text-xs font-medium text-indigo-300 uppercase tracking-wider mb-1">預估總成本</div>
-        <div class="text-4xl font-extrabold text-white tracking-tight my-2">
-          NT$ <span id="totalCost" class="text-indigo-400">0.0</span>
+  <!-- 頂部導覽列 (吸頂白底) -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-gray-100 px-3 py-2.5 flex items-center justify-between shadow-xs">
+    <button onclick="goHome()" type="button" 
+            class="flex items-center gap-1 text-blue-600 active:bg-blue-50 px-2.5 py-1.5 rounded-full text-sm font-medium transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+      </svg>
+      <span>主畫面</span>
+    </button>
+
+    <div class="text-center">
+      <h1 class="text-base font-bold text-gray-900 tracking-tight">3D 列印成本計算</h1>
+      <p class="text-[10px] text-blue-600 font-medium leading-none mt-0.5">X2D + AMS Pro</p>
+    </div>
+
+    <!-- 右側佔位保持標題置中 -->
+    <div class="w-16 flex justify-end">
+      <span class="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-semibold">估算</span>
+    </div>
+  </header>
+
+  <!-- 主要內容區塊 -->
+  <div class="max-w-md w-full mx-auto p-3 flex-1 flex flex-col justify-between space-y-3">
+    <main class="space-y-3">
+      
+      <!-- 1. 總成本結算看板 (類電商價格高亮卡片) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
+        <!-- 頂部藍色裝飾條 -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+        
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-gray-500">預估總成本</span>
+          <span class="text-[11px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded font-medium">含 5% 風險緩衝</span>
         </div>
-        <div class="flex justify-around border-t border-slate-700/60 pt-3 mt-3 text-xs text-slate-300">
-          <div>每克約 <span id="costPerG" class="font-bold text-white">0.0</span> 元</div>
-          <div class="text-slate-500">|</div>
-          <div>每小時開銷 <span id="costPerHour" class="font-bold text-white">0.0</span> 元</div>
+
+        <!-- 大字金額顯示 -->
+        <div class="flex items-baseline gap-1 my-1 text-blue-600">
+          <span class="text-base font-bold">NT$</span>
+          <span id="totalCostInt" class="text-4xl font-extrabold tracking-tight">0</span>
+          <span id="totalCostDec" class="text-xl font-bold">.0</span>
+        </div>
+
+        <!-- 關鍵單價膠囊列 -->
+        <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100">
+          <div class="bg-blue-50/60 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-xs text-gray-500">平均每克</span>
+            <span class="text-sm font-bold text-blue-700"><span id="costPerG">0.00</span> <span class="text-[10px] font-normal">元/g</span></span>
+          </div>
+          <div class="bg-blue-50/60 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-xs text-gray-500">時間開銷</span>
+            <span class="text-sm font-bold text-blue-700"><span id="costPerHour">0.00</span> <span class="text-[10px] font-normal">元/hr</span></span>
+          </div>
         </div>
       </div>
 
-      <!-- 輸入區塊 -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 space-y-4">
+      <!-- 2. 核心數值輸入卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3.5">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-gray-800">
+          <span class="w-1 h-3.5 bg-blue-600 rounded-full"></span>
+          <span>切片數據輸入</span>
+        </div>
+
         <!-- 耗材重量 -->
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <label for="weight" class="font-medium text-slate-200">耗材重量 (克 / g)</label>
-            <span class="text-xs text-slate-400">含廢料/切片預估</span>
+        <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80 focus-within:border-blue-500 focus-within:bg-blue-50/20 transition">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <label for="weight" class="font-semibold text-gray-700">耗材總重量 (g)</label>
+            <span class="text-[11px] text-gray-400">含廢料塔/沖刷</span>
           </div>
-          <input type="number" id="weight" value="100" min="0" step="1" 
-                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-lg font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="flex items-center">
+            <input type="number" id="weight" value="100" min="0" step="1" inputmode="decimal"
+                   class="w-full bg-transparent text-xl font-bold text-gray-900 focus:outline-none">
+            <span class="text-sm font-semibold text-gray-400 ml-2">克</span>
+          </div>
         </div>
 
         <!-- 列印時間 -->
-        <div>
-          <div class="flex justify-between text-sm mb-1">
-            <label for="hours" class="font-medium text-slate-200">列印時間 (小時 / hr)</label>
-            <span class="text-xs text-slate-400">預估切片時間</span>
+        <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80 focus-within:border-blue-500 focus-within:bg-blue-50/20 transition">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <label for="hours" class="font-semibold text-gray-700">預估列印時間 (hr)</label>
+            <span class="text-[11px] text-gray-400">Bambu Studio 預估</span>
           </div>
-          <input type="number" id="hours" value="4.0" min="0" step="0.1" 
-                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-lg font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="flex items-center">
+            <input type="number" id="hours" value="4.0" min="0" step="0.1" inputmode="decimal"
+                   class="w-full bg-transparent text-xl font-bold text-gray-900 focus:outline-none">
+            <span class="text-sm font-semibold text-gray-400 ml-2">小時</span>
+          </div>
         </div>
       </div>
 
-      <!-- 詳細成本拆解 -->
-      <div class="bg-slate-800/40 rounded-2xl p-4 border border-slate-800">
-        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">費用組成明細</h2>
-        <div class="space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-300">線材費用</span>
-            <span id="filamentCost" class="font-medium text-white">NT$ 0.0</span>
+      <!-- 3. 費用組成明細卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-gray-800">
+            <span class="w-1 h-3.5 bg-blue-600 rounded-full"></span>
+            <span>費用組成明細</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-300">電費 (新竹偏高/6元)</span>
-            <span id="powerCost" class="font-medium text-white">NT$ 0.0</span>
+          <span class="text-[11px] text-gray-400">幣別：新台幣</span>
+        </div>
+
+        <div class="space-y-2.5 text-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-600">線材費用 <span id="labelFilament" class="text-xs text-gray-400">(300元/kg)</span></span>
+            <span id="filamentCost" class="font-semibold text-gray-900">NT$ 0.0</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-300">設備折舊 (4萬/3000hr)</span>
-            <span id="depreciationCost" class="font-medium text-white">NT$ 0.0</span>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-600">電費開銷 <span id="labelPower" class="text-xs text-gray-400">(6元/度)</span></span>
+            <span id="powerCost" class="font-semibold text-gray-900">NT$ 0.0</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-300">噴嘴磨損 (250元/副廠)</span>
-            <span id="nozzleCost" class="font-medium text-white">NT$ 0.0</span>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-600">設備折舊 <span id="labelDep" class="text-xs text-gray-400">(4萬/3000hr)</span></span>
+            <span id="depreciationCost" class="font-semibold text-gray-900">NT$ 0.0</span>
           </div>
-          <div class="flex justify-between border-t border-slate-700 pt-2 text-xs text-slate-400">
-            <span>失敗風險緩衝 (+5%)</span>
-            <span id="bufferCost" class="text-slate-300">NT$ 0.0</span>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-600">噴嘴磨損 <span id="labelNozzle" class="text-xs text-gray-400">(250元/500hr)</span></span>
+            <span id="nozzleCost" class="font-semibold text-gray-900">NT$ 0.0</span>
+          </div>
+          <div class="flex justify-between items-center border-t border-dashed border-gray-200 pt-2.5 text-xs">
+            <span class="text-gray-500">失敗風險緩衝 <span id="labelBuffer" class="text-blue-600 font-medium">(+5%)</span></span>
+            <span id="bufferCost" class="font-semibold text-blue-600">NT$ 0.0</span>
           </div>
         </div>
       </div>
+
+      <!-- 4. 可收合：進階參數設定卡片 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <button type="button" onclick="toggleParams()" 
+                class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-gray-50 transition">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+            </svg>
+            <span class="text-xs font-bold text-gray-800">進階參數設定</span>
+            <span class="text-[10px] text-gray-400 font-normal">點擊展開修改</span>
+          </div>
+          <svg id="paramsChevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <!-- 折疊內容區 -->
+        <div id="paramsPanel" class="hidden px-4 pb-4 pt-1 border-t border-gray-100 bg-gray-50/50 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">線材單價 (元/kg)</label>
+              <input type="number" id="param_filament" step="10" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">電費單價 (元/度)</label>
+              <input type="number" id="param_elec" step="0.1" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">平均功耗 (kW)</label>
+              <input type="number" id="param_kw" step="0.01" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">失敗緩衝 (%)</label>
+              <input type="number" id="param_buffer" step="1" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">機台成本 (元)</label>
+              <input type="number" id="param_devCost" step="1000" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">攤提壽命 (hr)</label>
+              <input type="number" id="param_devLife" step="100" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">噴嘴單價 (元)</label>
+              <input type="number" id="param_nozzleCost" step="10" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1">噴嘴壽命 (hr)</label>
+              <input type="number" id="param_nozzleLife" step="50" class="param-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-800 focus:border-blue-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="resetParams()" 
+                    class="text-xs text-blue-600 hover:text-blue-700 font-medium px-2.5 py-1 rounded-lg bg-blue-50 active:bg-blue-100 transition">
+              恢復預設參數
+            </button>
+          </div>
+        </div>
+      </div>
+
     </main>
 
     <!-- 底部說明 -->
-    <footer class="text-center text-[10px] text-slate-500 py-2">
+    <footer class="text-center text-[11px] text-gray-400 py-2">
       點選 Safari 分享按鈕可「新增至主畫面」以 App 模式運行
     </footer>
   </div>
 
   <script>
     // 預設核心參數
-    const PARAMS = {
-      filamentPricePerKg: 300,    // 300元/kg -> 0.3元/g
+    const DEFAULT_PARAMS = {
+      filamentPricePerKg: 300,    // 300元/kg
       electricityRate: 6.0,       // 新竹偏高電費 6元/度
       powerConsumptionKW: 0.18,   // 平均功耗 180W -> 0.18 kW
       deviceCost: 40000,          // 機台購置費 40000元
       deviceLifespanHours: 3000,  // 攤提 3000 小時
       nozzleCost: 250,            // 副廠噴嘴 250元
       nozzleLifespanHours: 500,   // 噴嘴壽命 500 小時
-      failureBufferRate: 0.05     // 5% 失敗緩衝
+      failureBufferRate: 5        // 5% 失敗緩衝 (以百分比儲存方便編輯)
     };
+
+    const STORAGE_KEY = '3d_print_calc_params_v1';
+    let PARAMS = loadParams();
+
+    // 讀取本地儲存參數
+    function loadParams() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? { ...DEFAULT_PARAMS, ...JSON.parse(saved) } : { ...DEFAULT_PARAMS };
+      } catch (e) {
+        return { ...DEFAULT_PARAMS };
+      }
+    }
+
+    // 儲存參數至本地
+    function saveParams() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(PARAMS));
+      } catch (e) {}
+    }
+
+    // 將 PARAMS 填入設定輸入框
+    function syncParamsToInputs() {
+      document.getElementById('param_filament').value = PARAMS.filamentPricePerKg;
+      document.getElementById('param_elec').value = PARAMS.electricityRate;
+      document.getElementById('param_kw').value = PARAMS.powerConsumptionKW;
+      document.getElementById('param_buffer').value = PARAMS.failureBufferRate;
+      document.getElementById('param_devCost').value = PARAMS.deviceCost;
+      document.getElementById('param_devLife').value = PARAMS.deviceLifespanHours;
+      document.getElementById('param_nozzleCost').value = PARAMS.nozzleCost;
+      document.getElementById('param_nozzleLife').value = PARAMS.nozzleLifespanHours;
+    }
+
+    // 從設定輸入框讀取並更新 PARAMS
+    function updateParamsFromInputs() {
+      PARAMS.filamentPricePerKg = parseFloat(document.getElementById('param_filament').value) || 0;
+      PARAMS.electricityRate = parseFloat(document.getElementById('param_elec').value) || 0;
+      PARAMS.powerConsumptionKW = parseFloat(document.getElementById('param_kw').value) || 0;
+      PARAMS.failureBufferRate = parseFloat(document.getElementById('param_buffer').value) || 0;
+      PARAMS.deviceCost = parseFloat(document.getElementById('param_devCost').value) || 0;
+      PARAMS.deviceLifespanHours = Math.max(1, parseFloat(document.getElementById('param_devLife').value) || 1);
+      PARAMS.nozzleCost = parseFloat(document.getElementById('param_nozzleCost').value) || 0;
+      PARAMS.nozzleLifespanHours = Math.max(1, parseFloat(document.getElementById('param_nozzleLife').value) || 1);
+      saveParams();
+      calculate();
+    }
+
+    // 恢復預設值
+    function resetParams() {
+      PARAMS = { ...DEFAULT_PARAMS };
+      saveParams();
+      syncParamsToInputs();
+      calculate();
+    }
+
+    // 收合/展開參數面板
+    function toggleParams() {
+      const panel = document.getElementById('paramsPanel');
+      const chevron = document.getElementById('paramsChevron');
+      panel.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    // 返回主畫面按鈕邏輯
+    function goHome() {
+      if (window.history.length > 1 && document.referrer !== '') {
+        window.history.back();
+      } else {
+        window.location.href = './'; // 若無上一頁則導向網站根目錄/主畫面
+      }
+    }
 
     const weightInput = document.getElementById('weight');
     const hoursInput = document.getElementById('hours');
@@ -131,15 +326,15 @@
       // 1. 線材費用
       const filamentCost = weight * (PARAMS.filamentPricePerKg / 1000);
 
-      // 2. 電費 (每小時 0.18度 * 6元 = 1.08元/hr)
+      // 2. 電費
       const hourlyPowerCost = PARAMS.powerConsumptionKW * PARAMS.electricityRate;
       const powerCost = hours * hourlyPowerCost;
 
-      // 3. 設備折舊 (40000 / 3000 = 13.33元/hr)
+      // 3. 設備折舊
       const hourlyDepreciation = PARAMS.deviceCost / PARAMS.deviceLifespanHours;
       const depreciationCost = hours * hourlyDepreciation;
 
-      // 4. 噴嘴磨損 (250 / 500 = 0.5元/hr)
+      // 4. 噴嘴磨損
       const hourlyNozzle = PARAMS.nozzleCost / PARAMS.nozzleLifespanHours;
       const nozzleCost = hours * hourlyNozzle;
 
@@ -148,16 +343,26 @@
 
       // 基本小計與失敗緩衝
       const subtotal = filamentCost + powerCost + depreciationCost + nozzleCost;
-      const bufferCost = subtotal * PARAMS.failureBufferRate;
+      const bufferCost = subtotal * (PARAMS.failureBufferRate / 100);
       const totalCost = subtotal + bufferCost;
 
       // 每克平均費用
       const costPerG = weight > 0 ? (totalCost / weight) : 0;
 
-      // 更新介面
-      document.getElementById('totalCost').innerText = totalCost.toFixed(1);
+      // 更新總金額 (整數與小數分離呈現)
+      const [intPart, decPart] = totalCost.toFixed(1).split('.');
+      document.getElementById('totalCostInt').innerText = intPart;
+      document.getElementById('totalCostDec').innerText = `.${decPart}`;
+
       document.getElementById('costPerG').innerText = costPerG.toFixed(2);
       document.getElementById('costPerHour').innerText = totalHourlyCost.toFixed(2);
+
+      // 更新明細與動態標籤說明
+      document.getElementById('labelFilament').innerText = `(${PARAMS.filamentPricePerKg}元/kg)`;
+      document.getElementById('labelPower').innerText = `(${PARAMS.electricityRate}元/度)`;
+      document.getElementById('labelDep').innerText = `(${(PARAMS.deviceCost / 10000).toFixed(1)}萬/${PARAMS.deviceLifespanHours}hr)`;
+      document.getElementById('labelNozzle').innerText = `(${PARAMS.nozzleCost}元/${PARAMS.nozzleLifespanHours}hr)`;
+      document.getElementById('labelBuffer').innerText = `(+${PARAMS.failureBufferRate}%)`;
 
       document.getElementById('filamentCost').innerText = `NT$ ${filamentCost.toFixed(1)}`;
       document.getElementById('powerCost').innerText = `NT$ ${powerCost.toFixed(1)}`;
@@ -166,10 +371,15 @@
       document.getElementById('bufferCost').innerText = `NT$ ${bufferCost.toFixed(1)}`;
     }
 
+    // 綁定監聽器
     weightInput.addEventListener('input', calculate);
     hoursInput.addEventListener('input', calculate);
+    document.querySelectorAll('.param-input').forEach(input => {
+      input.addEventListener('input', updateParamsFromInputs);
+    });
 
-    // 初次載入執行
+    // 初始化
+    syncParamsToInputs();
     calculate();
   </script>
 </body>
