@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- iOS PWA 全螢幕與狀態列設定 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="報價工具箱">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <!-- 網頁圖示 (SVG Data URI) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%23ff5000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M30 35h40v8H30zm0 14h40v8H30zm0 14h26v8H30z' fill='%23fff'/%3E%3C/svg%3E">
+    <title>接單報價工具箱</title>
+
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        taobao: {
+                            50: '#fff5f0',
+                            100: '#ffe6d9',
+                            500: '#ff5000',
+                            600: '#e64500',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            padding-top: max(20px, env(safe-area-inset-top));
+            padding-bottom: max(24px, env(safe-area-inset-bottom));
+        }
+        /* 卡片點擊微彈跳動畫 */
+        .tool-card {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .tool-card:active {
+            transform: scale(0.975);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased flex flex-col justify-between selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- 主容器 -->
+    <main class="w-full max-w-md mx-auto px-5 pt-4 sm:pt-10 flex-1 flex flex-col justify-center">
+        
+        <!-- 1. 頂部品牌標題區 -->
+        <header class="mb-8 text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-slate-200/80 dark:border-slate-800 mb-4">
+                <!-- 雙色綜合計算機 SVG 圖示 -->
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <defs>
+                        <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3b82f6" />
+                            <stop offset="100%" stop-color="#ff5000" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="4" y="2" width="16" height="20" rx="3" stroke="url(#brandGrad)" />
+                    <line x1="8" y1="6" x2="16" y2="6" stroke="url(#brandGrad)" />
+                    <line x1="8" y1="11" x2="10" y2="11" stroke="#3b82f6" />
+                    <line x1="14" y1="11" x2="16" y2="11" stroke="#ff5000" />
+                    <line x1="8" y1="15" x2="10" y2="15" stroke="#3b82f6" />
+                    <line x1="14" y1="15" x2="16" y2="15" stroke="#ff5000" />
+                    <line x1="8" y1="19" x2="16" y2="19" stroke="url(#brandGrad)" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                接單報價工具箱
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+                請選擇要使用的計算機模組
+            </p>
+        </header>
+
+        <!-- 2. 雙工具選擇大按鈕卡片 -->
+        <section class="space-y-4">
+            
+            <!-- 卡片 A：3D 列印報價機 -->
+            <a id="link3d" href="./3d.html" class="tool-card group block bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm hover:shadow-md border border-slate-200/80 dark:border-slate-800 hover:border-blue-400/70 dark:hover:border-blue-500/50 relative overflow-hidden">
+                <!-- 右上角裝飾光暈 -->
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-blue-500/5 dark:bg-blue-400/10 pointer-events-none transition-transform group-hover:scale-110"></div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- 3D 立方體漸層圖示 -->
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white truncate">
+                                3D 列印報價
+                            </h2>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+                                代印試算
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                            耗材克重、列印工時、電費折舊與毛利估算
+                        </p>
+                    </div>
+
+                    <!-- 右側箭頭 -->
+                    <div class="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 卡片 B：淘寶代購報價機 -->
+            <a id="linkTaobao" href="./taobao.html" class="tool-card group block bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm hover:shadow-md border border-slate-200/80 dark:border-slate-800 hover:border-taobao-500/70 dark:hover:border-taobao-500/50 relative overflow-hidden">
+                <!-- 右上角裝飾光暈 -->
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-taobao-500/5 dark:bg-taobao-500/10 pointer-events-none transition-transform group-hover:scale-110"></div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- 淘寶購物袋漸層圖示 -->
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-taobao-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-taobao-500/20">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white truncate">
+                                淘寶代購報價
+                            </h2>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-taobao-50 text-taobao-600 dark:bg-taobao-500/15 dark:text-orange-400">
+                                跨境集運
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                            人民幣匯率、空運/海快集運、超商運費與代購費
+                        </p>
+                    </div>
+
+                    <!-- 右側箭頭 -->
+                    <div class="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-taobao-600 dark:group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+        </section>
+
+        <!-- 3. 貼心防呆與自訂檔名小抽屜 -->
+        <section class="mt-8">
+            <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-200/70 dark:border-slate-800/80 overflow-hidden">
+                <button type="button" onclick="toggleConfigDrawer()" class="w-full px-4 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span>檔名路徑設定與使用提示</span>
+                    </span>
+                    <svg id="drawerChevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+
+                <div id="configDrawerBody" class="hidden px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
+                    <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+                        若您將原本的 3D 列印檔案重新命名為其他名稱，可在此修改對應連結（自動儲存於本機）：
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">3D 列印檔名</label>
+                            <input type="text" id="inputFile3d" value="3d.html" oninput="savePaths()" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">淘寶代購檔名</label>
+                            <input type="text" id="inputFileTaobao" value="taobao.html" oninput="savePaths()" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-taobao-500">
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                        <span class="text-sm leading-none">📱</span>
+                        <span><strong>iPhone 加入主畫面：</strong>在 Safari 點擊下方「分享」按鈕，選擇「加入主畫面」，即可當作獨立 App 使用。</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾版權/狀態說明 -->
+    <footer class="w-full max-w-md mx-auto px-5 pt-6 text-center">
+        <p id="pathIndicator" class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+            ./3d.html · ./taobao.html
+        </p>
+    </footer>
+
+    <script>
+        const PATH_STORAGE_KEY = 'quote_portal_paths_v1';
+        let isDrawerOpen = false;
+
+        // 頁面載入時初始化 iOS 專屬 Apple Touch Icon (透過 Canvas 動態繪製高解析 PNG 確保 iOS 主畫面圖示清晰)
+        window.addEventListener('DOMContentLoaded', () => {
+            generateAppleTouchIcon();
+            loadPaths();
+        });
+
+        function generateAppleTouchIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+
+                // 漸層背景
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, '#3b82f6');
+                grad.addColorStop(1, '#ff5000');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
+
+                // 白色計算機簡約符號
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 76px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('¥/$', 90, 94);
+
+                const link = document.createElement('link');
+                link.rel = 'apple-touch-icon';
+                link.href = canvas.toDataURL('image/png');
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('無法產生 Apple Touch Icon', e);
+            }
+        }
+
+        function toggleConfigDrawer() {
+            isDrawerOpen = !isDrawerOpen;
+            const body = document.getElementById('configDrawerBody');
+            const chevron = document.getElementById('drawerChevron');
+            if (isDrawerOpen) {
+                body.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                body.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function loadPaths() {
+            try {
+                const saved = localStorage.getItem(PATH_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.file3d) document.getElementById('inputFile3d').value = parsed.file3d;
+                    if (parsed.fileTaobao) document.getElementById('inputFileTaobao').value = parsed.fileTaobao;
+                }
+            } catch (e) {}
+            applyPathsToLinks();
+        }
+
+        function savePaths() {
+            const file3d = document.getElementById('inputFile3d').value.trim() || '3d.html';
+            const fileTaobao = document.getElementById('inputFileTaobao').value.trim() || 'taobao.html';
+            try {
+                localStorage.setItem(PATH_STORAGE_KEY, JSON.stringify({ file3d, fileTaobao }));
+            } catch (e) {}
+            applyPathsToLinks();
+        }
+
+        function applyPathsToLinks() {
+            const file3d = document.getElementById('inputFile3d').value.trim() || '3d.html';
+            const fileTaobao = document.getElementById('inputFileTaobao').value.trim() || 'taobao.html';
+
+            const href3d = file3d.startsWith('./') || file3d.startsWith('/') ? file3d : `./${file3d}`;
+            const hrefTaobao = fileTaobao.startsWith('./') || fileTaobao.startsWith('/') ? fileTaobao : `./${fileTaobao}`;
+
+            document.getElementById('link3d').setAttribute('href', href3d);
+            document.getElementById('linkTaobao').setAttribute('href', hrefTaobao);
+            document.getElementById('pathIndicator').textContent = `${href3d} · ${hrefTaobao}`;
+        }
+    </script>
+</body>
+</html>
