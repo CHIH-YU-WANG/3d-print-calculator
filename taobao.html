@@ -6,17 +6,17 @@
     <!-- iOS PWA 全螢幕與狀態列設定 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="淘寶代購報價">
+    <meta name="apple-mobile-web-app-title" content="淘寶代購報價機">
     <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
-    <title>淘寶代購報價計算機</title>
+    <title>淘寶代購報價機</title>
     
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts: Noto Sans TC & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- 引入 Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -47,7 +47,7 @@
         body {
             -webkit-tap-highlight-color: transparent;
             padding-top: env(safe-area-inset-top);
-            padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 135px);
         }
         /* 隱藏數字輸入框上下箭頭 */
         input[type=number]::-webkit-inner-spin-button, 
@@ -66,301 +66,331 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-taobao-100 selection:text-taobao-700">
 
-    <!-- 頂部導覽列 -->
+    <!-- 1. 頂部導覽列 -->
     <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-        <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-taobao-500 to-orange-600 flex items-center justify-center text-white shadow-sm">
-                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <div class="max-w-xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+            <!-- 左側：返回工具箱連結 -->
+            <a href="index.html" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors shrink-0">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>返回工具箱</span>
+            </a>
+
+            <!-- 中間標題 -->
+            <div class="flex items-center gap-1.5 truncate">
+                <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-taobao-500 to-orange-600 flex items-center justify-center text-white shadow-xs shrink-0">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
                 </div>
-                <h1 class="font-bold text-base tracking-tight text-slate-900 dark:text-white">淘寶代購報價機</h1>
+                <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">淘寶代購報價機</h1>
             </div>
-            <div class="flex items-center gap-1.5">
-                <!-- 隱藏/顯示利潤試算開關 (截圖模式切換) -->
-                <button id="toggleProfitBtn" type="button" onclick="toggleProfitPanel()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 text-xs font-medium" title="顯示/隱藏內部利潤試算">
-                    <i id="profitEyeIcon" data-lucide="eye-off" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline" id="profitEyeText">內部利潤</span>
-                </button>
-                <!-- 清空商品清單按鈕 -->
-                <button type="button" onclick="confirmResetItems()" class="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:bg-red-950/50 transition-colors flex items-center gap-1 text-xs font-medium" title="重設商品清單">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>重設</span>
-                </button>
-            </div>
+
+            <!-- 右側：眼睛圖示按鈕（切換內部試算顯示） -->
+            <button id="toggleProfitBtn" type="button" onclick="toggleProfitPanel()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 text-xs font-medium shrink-0" title="顯示/隱藏代購主內部試算">
+                <i id="profitEyeIcon" data-lucide="eye-off" class="w-4 h-4"></i>
+            </button>
         </div>
     </header>
 
     <!-- 主內容區 -->
     <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
 
-        <!-- 1. 匯率與基礎參數設定卡片 (可折疊) -->
+        <!-- 2. 參數設定區（自動記憶於 localStorage） -->
         <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
             <!-- 折疊標頭 -->
             <button type="button" onclick="toggleSettings()" class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-slate-50 dark:active:bg-slate-800/50 transition-colors">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-7 h-7 rounded-lg bg-taobao-50 dark:bg-taobao-500/15 flex items-center justify-center text-taobao-600 dark:text-taobao-400 shrink-0">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <span class="font-semibold text-sm text-slate-900 dark:text-white block">報價參數與運費設定</span>
-                        <span id="settingsSummaryText" class="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
-                            匯率 4.65 · 空運 $95/kg · 賣貨便 $38
+                    <div class="min-w-0">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white block">匯率與集運運費設定</span>
+                        <span id="settingsSummaryText" class="text-xs text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
+                            匯率 4.65 · 海快 首1kg ¥15 / 續¥9.5 · 面交 $0
                         </span>
                     </div>
                 </div>
-                <div class="flex items-center gap-1 text-xs text-taobao-600 dark:text-taobao-500 font-medium">
-                    <span id="settingsToggleLabel">展開</span>
-                    <i id="settingsChevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
+                <div class="flex items-center gap-1 text-xs text-taobao-600 dark:text-taobao-400 font-semibold shrink-0 ml-2">
+                    <span id="settingsToggleLabel">收合</span>
+                    <i id="settingsChevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 rotate-180"></i>
                 </div>
             </button>
 
-            <!-- 可折疊參數內容 -->
-            <div id="settingsBody" class="hidden border-t border-slate-100 dark:border-slate-800 px-4 py-4 space-y-5 bg-slate-50/40 dark:bg-slate-900/40">
+            <!-- 參數設定內容 -->
+            <div id="settingsBody" class="border-t border-slate-100 dark:border-slate-800 px-4 py-4 space-y-5 bg-slate-50/40 dark:bg-slate-900/40">
                 
                 <!-- 匯率設定 -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">報價匯率 (RMB→TWD)</label>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">報價匯率</label>
                         <div class="relative">
-                            <input type="number" id="quoteRate" step="0.01" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TWD</span>
+                            <input type="number" id="quoteRate" step="0.01" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-14 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">TWD/RMB</span>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-                            實際成本匯率 <span class="text-[10px] text-slate-400">(內部算利潤)</span>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            實際成本匯率 <span class="text-[10px] font-normal text-slate-400">(內部試算用)</span>
                         </label>
                         <div class="relative">
-                            <input type="number" id="costRate" step="0.01" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TWD</span>
+                            <input type="number" id="costRate" step="0.01" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-14 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-slate-400">TWD/RMB</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 國際集運方式 -->
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">國際集運方式與費率</label>
-                    <div class="grid grid-cols-2 gap-2 mb-2.5">
-                        <button type="button" id="shipAirBtn" onclick="selectShippingMethod('air')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
-                            <i data-lucide="plane" class="w-3.5 h-3.5"></i>
-                            <span>官方/私人空運</span>
-                        </button>
-                        <button type="button" id="shipSeaBtn" onclick="selectShippingMethod('sea')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <!-- 國際集運設定（海快 / 空運 頁籤切換，計費單位固定 1 kg） -->
+                <div class="space-y-3 pt-1">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">國際集運設定 (人民幣 ¥)</label>
+                        <span class="text-[11px] text-slate-400">計費單位固定 1 kg</span>
+                    </div>
+
+                    <!-- 頁籤切換 -->
+                    <div class="p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl grid grid-cols-2 gap-1">
+                        <button type="button" id="shipSeaBtn" onclick="selectShippingMethod('sea')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
                             <i data-lucide="ship" class="w-3.5 h-3.5"></i>
-                            <span>海快專線</span>
+                            <span>海快</span>
+                        </button>
+                        <button type="button" id="shipAirBtn" onclick="selectShippingMethod('air')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+                            <span>空運</span>
                         </button>
                     </div>
                     
-                    <!-- 空運/海快細部單價 -->
-                    <div class="grid grid-cols-2 gap-3 bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                        <div>
-                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1" id="shipRateLabel">空運單價 (NT$/kg)</label>
-                            <input type="number" id="shipRatePerKg" inputmode="decimal" oninput="handleSettingChange()" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold focus:outline-none focus:border-taobao-500">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">低消計重門檻 (kg)</label>
-                            <input type="number" id="shipMinWeight" step="0.1" inputmode="decimal" oninput="handleSettingChange()" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold focus:outline-none focus:border-taobao-500">
-                        </div>
-                    </div>
-                    <div class="mt-2 flex items-center justify-between px-1">
-                        <span class="text-xs text-slate-500 dark:text-slate-400">未滿 1kg 進位規則：</span>
-                        <select id="weightRoundRule" onchange="handleSettingChange()" class="text-xs font-medium bg-transparent text-slate-700 dark:text-slate-300 focus:outline-none">
-                            <option value="exact">按實際總重計算 (不進位)</option>
-                            <option value="ceil_half">無條件進位至 0.5 kg</option>
-                            <option value="ceil_int">無條件進位至整數 1 kg</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 台灣本島轉寄運費 -->
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">台灣本島轉寄物流</label>
-                    <div class="grid grid-cols-4 gap-1.5 mb-2">
-                        <button type="button" onclick="setDomesticShipping('711', 38)" data-dom="711" class="dom-btn py-2 px-1 rounded-xl border text-xs font-medium text-center transition-all">
-                            賣貨便<br><span class="text-[10px] opacity-80">$38</span>
-                        </button>
-                        <button type="button" onclick="setDomesticShipping('family', 39)" data-dom="family" class="dom-btn py-2 px-1 rounded-xl border text-xs font-medium text-center transition-all">
-                            好賣+<br><span class="text-[10px] opacity-80">$39</span>
-                        </button>
-                        <button type="button" onclick="setDomesticShipping('home', 90)" data-dom="home" class="dom-btn py-2 px-1 rounded-xl border text-xs font-medium text-center transition-all">
-                            黑貓宅配<br><span class="text-[10px] opacity-80">$90</span>
-                        </button>
-                        <button type="button" onclick="setDomesticShipping('pickup', 0)" data-dom="pickup" class="dom-btn py-2 px-1 rounded-xl border text-xs font-medium text-center transition-all">
-                            面交/免運<br><span class="text-[10px] opacity-80">$0</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-slate-500 shrink-0">自訂國內運費 NT$</span>
-                        <input type="number" id="domesticFee" inputmode="numeric" oninput="handleCustomDomesticFee()" class="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:outline-none focus:border-taobao-500">
-                    </div>
-                </div>
-
-                <!-- 代購服務費模式 -->
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">代購服務費計算模式</label>
-                    <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-                        <button type="button" onclick="setFeeMode('percent')" id="feeModePercent" class="py-2 px-2 rounded-xl border text-xs font-medium transition-all">
-                            按商品比例 %
-                        </button>
-                        <button type="button" onclick="setFeeMode('fixed')" id="feeModeFixed" class="py-2 px-2 rounded-xl border text-xs font-medium transition-all">
-                            固定每單金額
-                        </button>
-                        <button type="button" onclick="setFeeMode('min_fee')" id="feeModeMin" class="py-2 px-2 rounded-xl border text-xs font-medium transition-all">
-                            比例(含低消)
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div id="feePercentWrap">
-                            <label class="block text-[11px] text-slate-500 mb-1">服務費率 (%)</label>
-                            <div class="relative">
-                                <input type="number" id="serviceFeePercent" step="0.5" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-8 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:outline-none focus:border-taobao-500">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+                    <!-- 首重與續重參數欄位（無續重計費單位選擇器） -->
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 space-y-3">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">首重公斤數</label>
+                                <div class="relative">
+                                    <input type="number" id="firstWeightKg" step="0.1" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-2.5 pr-6 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
+                                    <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">kg</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">首重費用</label>
+                                <div class="relative">
+                                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold text-taobao-500">¥</span>
+                                    <input type="number" id="firstWeightRmb" step="0.5" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-5 pr-2 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">續重/大貨單價</label>
+                                <div class="relative">
+                                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold text-taobao-500">¥</span>
+                                    <input type="number" id="stepWeightRmb" step="0.5" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-5 pr-2 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
+                                </div>
                             </div>
                         </div>
-                        <div id="feeFixedWrap">
-                            <label id="feeFixedLabel" class="block text-[11px] text-slate-500 mb-1">最低代購費 (NT$)</label>
-                            <div class="relative">
-                                <input type="number" id="serviceFeeFixed" inputmode="numeric" oninput="handleSettingChange()" class="w-full pl-3 pr-10 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:outline-none focus:border-taobao-500">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TWD</span>
+
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+                            計費規則：≤10kg 採「首重 + 續重」制；＞10kg 自動取消首重，全重以 1kg 無條件進位 × 續重單價計算。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 代購服務費比例（固定按比例收取） & 台灣國內轉寄物流（預設面交自取 $0） -->
+                <div class="grid grid-cols-12 gap-3 pt-1">
+                    <!-- 代購服務費比例 (%) -->
+                    <div class="col-span-5">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">代購服務費比例</label>
+                        <div class="relative">
+                            <input type="number" id="serviceFeePercent" step="0.5" inputmode="decimal" oninput="handleSettingChange()" class="w-full pl-3 pr-7 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                        </div>
+                    </div>
+
+                    <!-- 台灣國內轉寄物流 -->
+                    <div class="col-span-7">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">台灣國內轉寄物流</label>
+                        <div class="flex gap-1.5">
+                            <select id="domesticPresetSelect" onchange="handleDomesticPresetChange()" class="flex-1 min-w-0 px-2.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-taobao-500">
+                                <option value="pickup">面交自取 ($0)</option>
+                                <option value="711">7-11 賣貨便 ($38)</option>
+                                <option value="family">全家好賣+ ($39)</option>
+                                <option value="home">黑貓宅配 ($130)</option>
+                                <option value="custom">自訂運費</option>
+                            </select>
+                            <div class="w-20 relative shrink-0">
+                                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">$</span>
+                                <input type="number" id="domesticFee" inputmode="decimal" oninput="handleCustomDomesticFee()" class="w-full pl-5 pr-2 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- 總金額進位規則 -->
-                <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
-                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300">報價總金額進位方式</span>
-                    <select id="totalRoundRule" onchange="handleSettingChange()" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
-                        <option value="ceil_1">無條件進位至整數 ($1)</option>
-                        <option value="round_1">四捨五入至整數 ($1)</option>
-                        <option value="ceil_10">無條件進位至十位 ($10)</option>
-                    </select>
                 </div>
 
             </div>
         </section>
 
-        <!-- 2. 多品項商品清單區塊 -->
+        <!-- 3. 多品項商品與重量輸入區 -->
         <section class="space-y-3">
             <div class="flex items-center justify-between px-1">
-                <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <span>商品明細清單</span>
-                    <span id="itemCountBadge" class="px-2 py-0.5 text-xs font-semibold bg-taobao-100 text-taobao-700 dark:bg-taobao-500/20 dark:text-taobao-400 rounded-full">1 件</span>
-                </h2>
-                <button type="button" onclick="addItem()" class="inline-flex items-center gap-1 text-xs font-semibold text-taobao-600 dark:text-taobao-400 hover:text-taobao-700 py-1 px-2 rounded-lg active:bg-taobao-50 dark:active:bg-slate-800 transition-colors">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200">商品明細清單</h2>
+                    <span id="itemCountBadge" class="px-2 py-0.5 text-xs font-bold bg-taobao-100 text-taobao-700 dark:bg-taobao-500/20 dark:text-taobao-400 rounded-full">1 項 / 1 件</span>
+                </div>
+                <button type="button" onclick="addItem()" class="inline-flex items-center gap-1 text-xs font-bold text-taobao-600 dark:text-taobao-400 hover:text-taobao-700 py-1 px-2 rounded-lg active:bg-taobao-50 dark:active:bg-slate-800 transition-colors">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>新增品項</span>
+                    <span>新增商品</span>
                 </button>
             </div>
 
-            <!-- 動態渲染商品卡片容器 -->
+            <!-- 動態渲染商品卡片容器（無重量快選按鈕） -->
             <div id="itemsContainer" class="space-y-3"></div>
 
-            <!-- 底部大顆新增商品按鈕 (方便單手拇指點擊) -->
-            <button type="button" onclick="addItem()" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-taobao-400 hover:text-taobao-600 dark:hover:border-taobao-500 dark:hover:text-taobao-400 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+            <!-- 新增商品大按鈕 -->
+            <button type="button" onclick="addItem()" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-taobao-400 hover:text-taobao-600 dark:hover:border-taobao-500 dark:hover:text-taobao-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-[0.99]">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>新增一筆淘寶商品</span>
+                <span>新增一筆商品</span>
             </button>
+
+            <!-- 總預估重量覆寫 / 直接輸入總重 (kg) & 即時計費狀態標籤 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <label for="overrideTotalWeight" class="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                            直接輸入 / 覆寫總重 (kg)
+                        </label>
+                        <span id="itemsSumWeightHint" class="block text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                            留空則自動加總各品項重量（目前品項加總：0.00 kg）
+                        </span>
+                    </div>
+                    <div class="w-28 relative shrink-0">
+                        <input type="number" id="overrideTotalWeight" step="0.05" inputmode="decimal" placeholder="自動加總" oninput="handleOverrideWeightChange()" class="w-full pl-3 pr-7 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">kg</span>
+                    </div>
+                </div>
+
+                <!-- 即時顯示集運計費狀態標籤與計費公斤數 -->
+                <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <span id="weightRuleStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                            ≤10kg 首重+續重制
+                        </span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        實重 <span id="effectiveRawWeightDisplay" class="font-bold">0.00</span> kg → 計費 <span id="chargeableWeightDisplay" class="font-extrabold text-taobao-600 dark:text-taobao-400">0</span> kg
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <!-- 3. 報價明細總結卡片 -->
+        <!-- 4. 報價明細卡片 -->
         <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 p-4 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <i data-lucide="receipt" class="w-4 h-4 text-taobao-500"></i>
                     <span>報價費用明細</span>
                 </h3>
-                <span id="summaryRateBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    匯率 4.65
+                <span id="summaryRateBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    報價匯率 4.65
                 </span>
             </div>
 
-            <div class="space-y-2 text-sm">
-                <!-- 商品總額 -->
-                <div class="flex justify-between items-baseline">
-                    <span class="text-slate-500 dark:text-slate-400">
-                        商品總額 <span id="summaryTotalRmb" class="text-xs font-medium text-slate-400 dark:text-slate-500">(¥0.00)</span>
-                    </span>
-                    <span id="summaryGoodsTwd" class="font-semibold text-slate-800 dark:text-slate-200">NT$ 0</span>
+            <div class="space-y-2.5 text-sm">
+                <!-- 商品台幣小計 -->
+                <div class="flex justify-between items-start gap-2">
+                    <div class="text-slate-600 dark:text-slate-400">
+                        <span>商品台幣小計</span>
+                        <span id="summaryTotalRmb" class="block sm:inline text-xs font-semibold text-taobao-600 dark:text-taobao-400 sm:ml-1.5">(¥0.00 RMB)</span>
+                    </div>
+                    <span id="summaryGoodsTwd" class="font-bold text-slate-800 dark:text-slate-200 shrink-0">NT$ 0</span>
                 </div>
 
-                <!-- 國際集運費 -->
-                <div class="flex justify-between items-baseline">
-                    <span class="text-slate-500 dark:text-slate-400">
-                        國際集運 <span id="summaryWeightInfo" class="text-xs text-slate-400 dark:text-slate-500">(空運 · 0.00kg)</span>
-                    </span>
-                    <span id="summaryIntlShipTwd" class="font-semibold text-slate-800 dark:text-slate-200">NT$ 0</span>
+                <!-- 國際集運費台幣 -->
+                <div class="flex justify-between items-start gap-2">
+                    <div class="text-slate-600 dark:text-slate-400">
+                        <span>國際集運費</span>
+                        <span id="summaryShipDetail" class="block text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                            海快 · 計費 0 kg (首重 ¥0 + 續重 ¥0) = ¥0.00 RMB
+                        </span>
+                    </div>
+                    <span id="summaryIntlShipTwd" class="font-bold text-slate-800 dark:text-slate-200 shrink-0">NT$ 0</span>
                 </div>
 
-                <!-- 代購服務費 -->
-                <div class="flex justify-between items-baseline">
-                    <span class="text-slate-500 dark:text-slate-400">
-                        代購服務費 <span id="summaryFeeNote" class="text-xs text-slate-400 dark:text-slate-500">(8%)</span>
+                <!-- 代購服務費台幣 -->
+                <div class="flex justify-between items-baseline gap-2">
+                    <span class="text-slate-600 dark:text-slate-400">
+                        代購服務費 <span id="summaryFeeNote" class="text-xs text-slate-400 dark:text-slate-500">(10%)</span>
                     </span>
-                    <span id="summaryServiceTwd" class="font-semibold text-slate-800 dark:text-slate-200">NT$ 0</span>
+                    <span id="summaryServiceTwd" class="font-bold text-slate-800 dark:text-slate-200 shrink-0">NT$ 0</span>
                 </div>
 
-                <!-- 台灣國內運費 -->
-                <div class="flex justify-between items-baseline">
-                    <span class="text-slate-500 dark:text-slate-400">
-                        台灣轉寄運費 <span id="summaryDomNote" class="text-xs text-slate-400 dark:text-slate-500">(賣貨便)</span>
+                <!-- 台灣國內運費台幣 -->
+                <div class="flex justify-between items-baseline gap-2">
+                    <span class="text-slate-600 dark:text-slate-400">
+                        台灣國內運費 <span id="summaryDomNote" class="text-xs text-slate-400 dark:text-slate-500">(面交自取)</span>
                     </span>
-                    <span id="summaryDomTwd" class="font-semibold text-slate-800 dark:text-slate-200">NT$ 38</span>
+                    <span id="summaryDomTwd" class="font-bold text-slate-800 dark:text-slate-200 shrink-0">NT$ 0</span>
                 </div>
             </div>
 
-            <!-- 隱藏式代購主內部利潤試算面板 (預設隱藏，方便截圖) -->
-            <div id="profitPanel" class="hidden mt-3 pt-3 border-t border-dashed border-amber-300 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/30 rounded-xl p-3 space-y-1.5">
+            <!-- 代購主內部試算卡片（預設隱藏，點擊右上角眼睛切換） -->
+            <div id="profitPanel" class="hidden mt-3 pt-3 border-t border-dashed border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/35 rounded-xl p-3.5 space-y-2">
                 <div class="flex items-center justify-between text-xs font-bold text-amber-800 dark:text-amber-400">
                     <span class="flex items-center gap-1">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        代購主內部試算 (客人不可見)
+                        代購主內部試算（客人不可見）
                     </span>
-                    <span id="profitMarginBadge" class="px-1.5 py-0.5 rounded bg-amber-200/70 dark:bg-amber-800/50 text-[11px]">毛利率 0%</span>
+                    <span id="profitMarginBadge" class="px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-800/60 text-[11px]">淨利率 0.0%</span>
                 </div>
-                <div class="flex justify-between text-xs text-amber-900/80 dark:text-amber-200/80">
-                    <span>實際商品台幣成本 (匯率 <span id="actualCostRateDisplay">4.45</span>)</span>
-                    <span id="actualGoodsCostTwd" class="font-medium">NT$ 0</span>
-                </div>
-                <div class="flex justify-between text-xs text-amber-900/80 dark:text-amber-200/80">
-                    <span>匯差收益 + 代購服務費</span>
-                    <span id="estimatedNetProfit" class="font-bold text-emerald-600 dark:text-emerald-400">+ NT$ 0</span>
+                <div class="space-y-1 text-xs text-amber-900/85 dark:text-amber-200/85">
+                    <div class="flex justify-between">
+                        <span>實際人民幣總支出（商品¥ + 集運¥）</span>
+                        <span id="actualTotalRmbDisplay" class="font-semibold">¥0.00 RMB</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>按成本匯率 (<span id="actualCostRateDisplay">4.52</span>) 換算台幣成本</span>
+                        <span id="actualRmbCostTwd" class="font-semibold">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>台灣國內運費支出</span>
+                        <span id="actualDomCostTwd" class="font-semibold">NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between pt-1.5 border-t border-amber-200/60 dark:border-amber-800/40 text-sm">
+                        <span class="font-bold">預估淨利（已扣除成本與國內運）</span>
+                        <span id="estimatedNetProfit" class="font-extrabold text-emerald-600 dark:text-emerald-400">+ NT$ 0</span>
+                    </div>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- 4. 固定底部懸浮報價面板 & 一鍵複製按鈕 -->
+    <!-- 底部固定操作列：客人應付總金額 + 清空品項 + 一鍵複製報價單 -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.08)] bottom-safe-bar">
-        <div class="max-w-xl mx-auto px-4 pt-3 flex items-center justify-between gap-3">
-            <div>
-                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                    <span>預估報價總金額</span>
-                    <span id="totalRoundTag" class="text-[10px] px-1.5 py-0.2 bg-slate-100 dark:bg-slate-800 rounded text-slate-500">含運</span>
-                </div>
-                <div class="flex items-baseline gap-1 mt-0.5">
-                    <span class="text-sm font-bold text-taobao-600 dark:text-taobao-500">NT$</span>
+        <div class="max-w-xl mx-auto px-4 pt-3 space-y-2.5">
+            <!-- 客人應付總金額列 -->
+            <div class="flex items-baseline justify-between">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">客人應付總金額</span>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-sm font-extrabold text-taobao-600 dark:text-taobao-500">NT$</span>
                     <span id="finalTotalTwd" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">0</span>
                 </div>
             </div>
 
-            <button type="button" onclick="copyQuoteToClipboard()" id="copyBtn" class="flex-1 max-w-[220px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-taobao-500 to-orange-600 hover:from-taobao-600 hover:to-orange-700 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-taobao-500/25 flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="copy" class="w-4 h-4"></i>
-                <span>複製報價給客人</span>
-            </button>
+            <!-- 雙按鈕操作列 -->
+            <div class="grid grid-cols-12 gap-2.5">
+                <button type="button" onclick="confirmResetItems()" class="col-span-4 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>清空品項</span>
+                </button>
+                <button type="button" onclick="copyQuoteToClipboard()" id="copyBtn" class="col-span-8 py-3 px-4 rounded-2xl bg-gradient-to-r from-taobao-500 to-orange-600 hover:from-taobao-600 hover:to-orange-700 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-taobao-500/25 flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>一鍵複製報價單</span>
+                </button>
+            </div>
         </div>
     </footer>
 
-    <!-- 自訂 Toast 提示框 (取代 alert) -->
+    <!-- 自訂 Toast 提示框 -->
     <div id="toastNotification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
         <div class="bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-lg text-xs font-semibold flex items-center gap-2 backdrop-blur-md">
             <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
-            <span id="toastMessage">已複製報價明細！</span>
+            <span id="toastMessage">已複製報價單！</span>
         </div>
     </div>
 
-    <!-- 自訂確認重設對話框 (取代 confirm) -->
+    <!-- 自訂確認清空對話框 -->
     <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xs w-full p-5 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex items-center gap-3">
@@ -368,8 +398,8 @@
                     <i data-lucide="trash-2" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-base text-slate-900 dark:text-white">重設商品清單？</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">將清除目前所有商品項目，匯率與運費設定會保留。</p>
+                    <h4 class="font-bold text-base text-slate-900 dark:text-white">清空所有品項？</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">將重置商品清單與覆寫總重，匯率與集運參數會保留。</p>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -383,28 +413,35 @@
         // ==========================================
         // 1. 狀態管理與預設參數
         // ==========================================
-        const STORAGE_KEY_SETTINGS = 'taobao_calc_settings_v1';
-        const STORAGE_KEY_ITEMS = 'taobao_calc_items_v1';
+        const STORAGE_KEY_SETTINGS = 'taobao_calc_settings_v3';
+        const STORAGE_KEY_ITEMS = 'taobao_calc_items_v3';
+        const STORAGE_KEY_OVERRIDE_WEIGHT = 'taobao_calc_override_weight_v3';
 
         const defaultSettings = {
-            quoteRate: 4.65,          // 報價匯率
-            costRate: 4.48,           // 代購主實際換匯成本
-            shippingMethod: 'air',    // 'air' | 'sea'
-            airRate: 95,              // 空運每公斤台幣
-            seaRate: 55,              // 海快每公斤台幣
-            shipMinWeight: 0.5,       // 集運低消公斤數
-            weightRoundRule: 'exact', // 'exact' | 'ceil_half' | 'ceil_int'
-            domesticType: '711',      // '711' | 'family' | 'home' | 'pickup' | 'custom'
-            domesticFee: 38,          // 台灣轉寄運費
-            feeMode: 'min_fee',       // 'percent' | 'fixed' | 'min_fee'
-            serviceFeePercent: 8,     // 服務費百分比
-            serviceFeeFixed: 35,      // 固定服務費或最低代購費
-            totalRoundRule: 'ceil_1'  // 'ceil_1' | 'round_1' | 'ceil_10'
+            quoteRate: 4.65,          // 報價匯率 (預設 4.65)
+            costRate: 4.52,           // 實際成本匯率 (預設 4.52)
+            shippingMethod: 'sea',    // 'sea' (海快) | 'air' (空運)
+            shippingProfiles: {
+                sea: {
+                    firstWeightKg: 1,     // 首重公斤數 (預設海快 1 kg)
+                    firstWeightRmb: 15,   // 首重費用 ¥ (預設海快 15)
+                    stepWeightRmb: 9.5    // 續重／超過10kg單價 ¥/kg (預設海快 9.5)
+                },
+                air: {
+                    firstWeightKg: 1,     // 首重公斤數 (預設空運 1 kg)
+                    firstWeightRmb: 28,   // 首重費用 ¥ (預設空運 28)
+                    stepWeightRmb: 22     // 續重／超過10kg單價 ¥/kg (預設空運 22)
+                }
+            },
+            serviceFeePercent: 10,    // 代購服務費比例 (%) 預設 10%
+            domesticPreset: 'pickup', // 台灣國內轉寄物流：預設「面交自取 ($0)」
+            domesticFee: 0            // 台灣國內運費 (TWD)
         };
 
-        let settings = { ...defaultSettings };
+        let settings = JSON.parse(JSON.stringify(defaultSettings));
         let items = [];
-        let isSettingsOpen = false;
+        let overrideTotalWeight = '';
+        let isSettingsOpen = true;
         let isProfitVisible = false;
 
         // ==========================================
@@ -422,20 +459,31 @@
             try {
                 const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
                 if (savedSettings) {
-                    settings = { ...defaultSettings, ...JSON.parse(savedSettings) };
+                    const parsed = JSON.parse(savedSettings);
+                    settings = {
+                        ...defaultSettings,
+                        ...parsed,
+                        shippingProfiles: {
+                            sea: { ...defaultSettings.shippingProfiles.sea, ...(parsed.shippingProfiles?.sea || {}) },
+                            air: { ...defaultSettings.shippingProfiles.air, ...(parsed.shippingProfiles?.air || {}) }
+                        }
+                    };
+                }
+                const savedOverride = localStorage.getItem(STORAGE_KEY_OVERRIDE_WEIGHT);
+                if (savedOverride !== null) {
+                    overrideTotalWeight = savedOverride;
                 }
                 const savedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
                 if (savedItems) {
-                    const parsed = JSON.parse(savedItems);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        items = parsed;
+                    const parsedItems = JSON.parse(savedItems);
+                    if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+                        items = parsedItems;
                         return;
                     }
                 }
             } catch (e) {
                 console.warn('讀取儲存設定失敗，使用預設值', e);
             }
-            // 預設建立一筆空白商品
             items = [createEmptyItem()];
         }
 
@@ -443,6 +491,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
                 localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+                localStorage.setItem(STORAGE_KEY_OVERRIDE_WEIGHT, overrideTotalWeight);
             } catch (e) {
                 console.warn('儲存狀態失敗', e);
             }
@@ -454,8 +503,7 @@
                 name: '',
                 priceRmb: '',
                 qty: 1,
-                weightKg: 0.3,
-                cnShippingRmb: 0
+                weightKg: ''
             };
         }
 
@@ -489,12 +537,12 @@
                 panel.classList.remove('hidden');
                 icon.setAttribute('data-lucide', 'eye');
                 btn.classList.add('text-amber-600', 'bg-amber-50', 'dark:bg-amber-950/50', 'dark:text-amber-400');
-                showToast('已顯示內部利潤試算');
+                showToast('已顯示代購主內部試算');
             } else {
                 panel.classList.add('hidden');
                 icon.setAttribute('data-lucide', 'eye-off');
                 btn.classList.remove('text-amber-600', 'bg-amber-50', 'dark:bg-amber-950/50', 'dark:text-amber-400');
-                showToast('已隱藏利潤資訊（適合截圖）');
+                showToast('已隱藏內部試算（可安心截圖）');
             }
             lucide.createIcons();
         }
@@ -502,161 +550,114 @@
         function syncSettingsToUI() {
             document.getElementById('quoteRate').value = settings.quoteRate;
             document.getElementById('costRate').value = settings.costRate;
-            document.getElementById('shipMinWeight').value = settings.shipMinWeight;
-            document.getElementById('weightRoundRule').value = settings.weightRoundRule;
-            document.getElementById('domesticFee').value = settings.domesticFee;
             document.getElementById('serviceFeePercent').value = settings.serviceFeePercent;
-            document.getElementById('serviceFeeFixed').value = settings.serviceFeeFixed;
-            document.getElementById('totalRoundRule').value = settings.totalRoundRule;
+            document.getElementById('domesticPresetSelect').value = settings.domesticPreset;
+            document.getElementById('domesticFee').value = settings.domesticFee;
+            document.getElementById('overrideTotalWeight').value = overrideTotalWeight;
 
-            updateShippingMethodUI();
-            updateDomesticButtonsUI();
-            updateFeeModeUI();
+            updateShippingProfileUI();
             updateSettingsSummaryText();
         }
 
         function selectShippingMethod(method) {
             settings.shippingMethod = method;
-            updateShippingMethodUI();
-            handleSettingChange();
+            updateShippingProfileUI();
+            saveState();
+            recalculateAll();
         }
 
-        function updateShippingMethodUI() {
-            const airBtn = document.getElementById('shipAirBtn');
+        function updateShippingProfileUI() {
             const seaBtn = document.getElementById('shipSeaBtn');
-            const rateInput = document.getElementById('shipRatePerKg');
-            const rateLabel = document.getElementById('shipRateLabel');
+            const airBtn = document.getElementById('shipAirBtn');
 
-            const activeClasses = ['border-taobao-500', 'bg-taobao-50', 'text-taobao-700', 'dark:bg-taobao-500/15', 'dark:text-taobao-400'];
-            const inactiveClasses = ['border-slate-200', 'bg-white', 'text-slate-600', 'dark:border-slate-700', 'dark:bg-slate-800', 'dark:text-slate-400'];
+            const activeSegment = ['bg-white', 'dark:bg-slate-900', 'text-taobao-600', 'dark:text-taobao-400', 'shadow-xs'];
+            const inactiveSegment = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-slate-200'];
 
-            if (settings.shippingMethod === 'air') {
-                airBtn.classList.add(...activeClasses);
-                airBtn.classList.remove(...inactiveClasses);
-                seaBtn.classList.add(...inactiveClasses);
-                seaBtn.classList.remove(...activeClasses);
-                rateLabel.textContent = '空運單價 (NT$/kg)';
-                rateInput.value = settings.airRate;
+            if (settings.shippingMethod === 'sea') {
+                seaBtn.classList.add(...activeSegment);
+                seaBtn.classList.remove(...inactiveSegment);
+                airBtn.classList.add(...inactiveSegment);
+                airBtn.classList.remove(...activeSegment);
             } else {
-                seaBtn.classList.add(...activeClasses);
-                seaBtn.classList.remove(...inactiveClasses);
-                airBtn.classList.add(...inactiveClasses);
-                airBtn.classList.remove(...activeClasses);
-                rateLabel.textContent = '海快單價 (NT$/kg)';
-                rateInput.value = settings.seaRate;
+                airBtn.classList.add(...activeSegment);
+                airBtn.classList.remove(...inactiveSegment);
+                seaBtn.classList.add(...inactiveSegment);
+                seaBtn.classList.remove(...activeSegment);
             }
+
+            const profile = settings.shippingProfiles[settings.shippingMethod];
+            document.getElementById('firstWeightKg').value = profile.firstWeightKg;
+            document.getElementById('firstWeightRmb').value = profile.firstWeightRmb;
+            document.getElementById('stepWeightRmb').value = profile.stepWeightRmb;
+
+            updateSettingsSummaryText();
         }
 
-        function setDomesticShipping(type, fee) {
-            settings.domesticType = type;
-            settings.domesticFee = fee;
-            document.getElementById('domesticFee').value = fee;
-            updateDomesticButtonsUI();
-            handleSettingChange();
-        }
-
-        function handleCustomDomesticFee() {
-            settings.domesticType = 'custom';
-            settings.domesticFee = parseFloat(document.getElementById('domesticFee').value) || 0;
-            updateDomesticButtonsUI();
-            handleSettingChange();
-        }
-
-        function updateDomesticButtonsUI() {
-            document.querySelectorAll('.dom-btn').forEach(btn => {
-                const type = btn.getAttribute('data-dom');
-                if (type === settings.domesticType) {
-                    btn.className = 'dom-btn py-2 px-1 rounded-xl border text-xs font-semibold text-center transition-all border-taobao-500 bg-taobao-50 text-taobao-700 dark:bg-taobao-500/15 dark:text-taobao-400';
-                } else {
-                    btn.className = 'dom-btn py-2 px-1 rounded-xl border text-xs font-medium text-center transition-all border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400';
-                }
-            });
-        }
-
-        function setFeeMode(mode) {
-            settings.feeMode = mode;
-            updateFeeModeUI();
-            handleSettingChange();
-        }
-
-        function updateFeeModeUI() {
-            const modes = {
-                percent: document.getElementById('feeModePercent'),
-                fixed: document.getElementById('feeModeFixed'),
-                min_fee: document.getElementById('feeModeMin')
+        function handleDomesticPresetChange() {
+            const preset = document.getElementById('domesticPresetSelect').value;
+            settings.domesticPreset = preset;
+            const feeMap = {
+                'pickup': 0,
+                '711': 38,
+                'family': 39,
+                'home': 130
             };
-
-            Object.entries(modes).forEach(([key, el]) => {
-                if (key === settings.feeMode) {
-                    el.className = 'py-2 px-2 rounded-xl border text-xs font-semibold transition-all border-taobao-500 bg-taobao-50 text-taobao-700 dark:bg-taobao-500/15 dark:text-taobao-400';
-                } else {
-                    el.className = 'py-2 px-2 rounded-xl border text-xs font-medium transition-all border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400';
-                }
-            });
-
-            const percentWrap = document.getElementById('feePercentWrap');
-            const fixedWrap = document.getElementById('feeFixedWrap');
-            const fixedLabel = document.getElementById('feeFixedLabel');
-
-            if (settings.feeMode === 'percent') {
-                percentWrap.classList.remove('opacity-40', 'pointer-events-none');
-                fixedWrap.classList.add('opacity-40', 'pointer-events-none');
-                fixedLabel.textContent = '最低代購費 (未使用)';
-            } else if (settings.feeMode === 'fixed') {
-                percentWrap.classList.add('opacity-40', 'pointer-events-none');
-                fixedWrap.classList.remove('opacity-40', 'pointer-events-none');
-                fixedLabel.textContent = '固定每單代購費 (NT$)';
-            } else {
-                percentWrap.classList.remove('opacity-40', 'pointer-events-none');
-                fixedWrap.classList.remove('opacity-40', 'pointer-events-none');
-                fixedLabel.textContent = '未滿低消補至 (NT$)';
+            if (preset !== 'custom' && feeMap[preset] !== undefined) {
+                settings.domesticFee = feeMap[preset];
+                document.getElementById('domesticFee').value = settings.domesticFee;
             }
-        }
-
-        function handleSettingChange() {
-            settings.quoteRate = parseFloat(document.getElementById('quoteRate').value) || 0;
-            settings.costRate = parseFloat(document.getElementById('costRate').value) || 0;
-            
-            const currentShipRate = parseFloat(document.getElementById('shipRatePerKg').value) || 0;
-            if (settings.shippingMethod === 'air') {
-                settings.airRate = currentShipRate;
-            } else {
-                settings.seaRate = currentShipRate;
-            }
-
-            settings.shipMinWeight = parseFloat(document.getElementById('shipMinWeight').value) || 0;
-            settings.weightRoundRule = document.getElementById('weightRoundRule').value;
-            settings.domesticFee = parseFloat(document.getElementById('domesticFee').value) || 0;
-            settings.serviceFeePercent = parseFloat(document.getElementById('serviceFeePercent').value) || 0;
-            settings.serviceFeeFixed = parseFloat(document.getElementById('serviceFeeFixed').value) || 0;
-            settings.totalRoundRule = document.getElementById('totalRoundRule').value;
-
             updateSettingsSummaryText();
             saveState();
             recalculateAll();
         }
 
+        function handleCustomDomesticFee() {
+            settings.domesticPreset = 'custom';
+            document.getElementById('domesticPresetSelect').value = 'custom';
+            settings.domesticFee = parseFloat(document.getElementById('domesticFee').value) || 0;
+            updateSettingsSummaryText();
+            saveState();
+            recalculateAll();
+        }
+
+        function handleSettingChange() {
+            settings.quoteRate = parseFloat(document.getElementById('quoteRate').value) || 0;
+            settings.costRate = parseFloat(document.getElementById('costRate').value) || 0;
+
+            const profile = settings.shippingProfiles[settings.shippingMethod];
+            profile.firstWeightKg = Math.max(0.1, parseFloat(document.getElementById('firstWeightKg').value) || 1);
+            profile.firstWeightRmb = parseFloat(document.getElementById('firstWeightRmb').value) || 0;
+            profile.stepWeightRmb = parseFloat(document.getElementById('stepWeightRmb').value) || 0;
+
+            settings.serviceFeePercent = parseFloat(document.getElementById('serviceFeePercent').value) || 0;
+
+            updateSettingsSummaryText();
+            saveState();
+            items.forEach(item => updateSingleItemSubtotalUI(item));
+            recalculateAll();
+        }
+
         function getDomesticName() {
             const map = {
-                '711': '7-11賣貨便',
+                'pickup': '面交自取',
+                '711': '7-11 賣貨便',
                 'family': '全家好賣+',
                 'home': '黑貓宅配',
-                'pickup': '自取/免運',
-                'custom': '國內物流'
+                'custom': '自訂運費'
             };
-            return map[settings.domesticType] || '國內物流';
+            return map[settings.domesticPreset] || '國內物流';
         }
 
         function updateSettingsSummaryText() {
-            const shipName = settings.shippingMethod === 'air' ? '空運' : '海快';
-            const shipRate = settings.shippingMethod === 'air' ? settings.airRate : settings.seaRate;
+            const shipName = settings.shippingMethod === 'sea' ? '海快' : '空運';
+            const profile = settings.shippingProfiles[settings.shippingMethod];
             const domName = getDomesticName();
             document.getElementById('settingsSummaryText').textContent = 
-                `匯率 ${settings.quoteRate} · ${shipName} $${shipRate}/kg · ${domName} $${settings.domesticFee}`;
+                `匯率 ${settings.quoteRate} · ${shipName} 首${profile.firstWeightKg}kg ¥${profile.firstWeightRmb} / 續¥${profile.stepWeightRmb} · ${domName} $${settings.domesticFee}`;
         }
 
         // ==========================================
-        // 4. 多品項商品管理與渲染
+        // 4. 多品項商品與重量管理（無快選重量按鈕）
         // ==========================================
         function addItem() {
             items.push(createEmptyItem());
@@ -664,7 +665,6 @@
             renderItems();
             recalculateAll();
             
-            // 自動捲動到新增的卡片
             setTimeout(() => {
                 const container = document.getElementById('itemsContainer');
                 if (container.lastElementChild) {
@@ -675,9 +675,8 @@
 
         function removeItem(id) {
             if (items.length <= 1) {
-                // 若只剩一筆，則清空該筆內容
                 items[0] = createEmptyItem();
-                showToast('已清空商品內容');
+                showToast('已清空商品欄位');
             } else {
                 items = items.filter(item => item.id !== id);
             }
@@ -714,27 +713,21 @@
             recalculateAll();
         }
 
-        function setQuickWeight(id, weight) {
-            const item = items.find(i => i.id === id);
-            if (!item) return;
-            item.weightKg = weight;
-            const weightInput = document.getElementById(`weight-${id}`);
-            if (weightInput) weightInput.value = weight;
+        function handleOverrideWeightChange() {
+            overrideTotalWeight = document.getElementById('overrideTotalWeight').value;
             saveState();
-            updateSingleItemSubtotalUI(item);
             recalculateAll();
         }
 
         function updateSingleItemSubtotalUI(item) {
             const price = parseFloat(item.priceRmb) || 0;
             const qty = parseInt(item.qty) || 1;
-            const cnShip = parseFloat(item.cnShippingRmb) || 0;
-            const subRmb = (price * qty) + cnShip;
+            const subRmb = price * qty;
             const subTwd = Math.round(subRmb * settings.quoteRate);
 
             const rmbEl = document.getElementById(`sub-rmb-${item.id}`);
             const twdEl = document.getElementById(`sub-twd-${item.id}`);
-            if (rmbEl) rmbEl.textContent = `¥ ${subRmb.toFixed(2)}`;
+            if (rmbEl) rmbEl.textContent = `¥${subRmb.toFixed(2)}`;
             if (twdEl) twdEl.textContent = `≈ NT$ ${subTwd.toLocaleString()}`;
         }
 
@@ -745,21 +738,20 @@
             items.forEach((item, index) => {
                 const price = parseFloat(item.priceRmb) || 0;
                 const qty = parseInt(item.qty) || 1;
-                const cnShip = parseFloat(item.cnShippingRmb) || 0;
-                const subRmb = (price * qty) + cnShip;
+                const subRmb = price * qty;
                 const subTwd = Math.round(subRmb * settings.quoteRate);
 
                 const card = document.createElement('div');
                 card.className = 'bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 p-4 space-y-3 transition-all';
                 card.innerHTML = `
-                    <!-- 卡片頂部：序號 + 品名 + 刪除鈕 -->
+                    <!-- 卡片頂部：序號 + 品項名稱（選填） + 刪除鈕 -->
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">
                             ${index + 1}
                         </span>
                         <input type="text" 
                             value="${escapeHtml(item.name)}" 
-                            placeholder="輸入商品名稱 / 規格備註 (選填)" 
+                            placeholder="品項名稱 / 規格備註（選填）" 
                             oninput="updateItemField('${item.id}', 'name', this.value)"
                             class="flex-1 bg-transparent text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none border-b border-transparent focus:border-taobao-500 py-1">
                         <button type="button" onclick="removeItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg active:bg-slate-100 dark:active:bg-slate-800 transition-colors" title="刪除此商品">
@@ -767,80 +759,57 @@
                         </button>
                     </div>
 
-                    <!-- 第二排：人民幣單價 & 數量步進器 -->
+                    <!-- 第二排：人民幣單價 (¥)、數量、單件預估重量 (kg，選填) -->
                     <div class="grid grid-cols-12 gap-2.5">
-                        <div class="col-span-7">
-                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">人民幣單價 (RMB)</label>
+                        <div class="col-span-5">
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">人民幣單價 (¥)</label>
                             <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-taobao-500">¥</span>
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-taobao-500">¥</span>
                                 <input type="number" 
                                     step="0.01" 
                                     inputmode="decimal" 
                                     value="${item.priceRmb}" 
                                     placeholder="0.00"
                                     oninput="updateItemField('${item.id}', 'priceRmb', this.value)"
-                                    class="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
+                                    class="w-full pl-6 pr-2 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-taobao-500/30 focus:border-taobao-500">
                             </div>
                         </div>
-                        <div class="col-span-5">
-                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">購買數量</label>
-                            <div class="flex items-center bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl h-[42px] overflow-hidden">
-                                <button type="button" onclick="adjustQty('${item.id}', -1)" class="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-slate-700 font-bold text-base">−</button>
+
+                        <div class="col-span-3">
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">數量</label>
+                            <div class="flex items-center bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl h-[38px] overflow-hidden">
+                                <button type="button" onclick="adjustQty('${item.id}', -1)" class="w-7 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-slate-700 font-bold text-sm">−</button>
                                 <input type="number" 
                                     id="qty-${item.id}"
                                     inputmode="numeric" 
                                     value="${qty}" 
                                     oninput="updateItemField('${item.id}', 'qty', this.value)"
-                                    class="w-full text-center bg-transparent text-sm font-bold text-slate-900 dark:text-white focus:outline-none">
-                                <button type="button" onclick="adjustQty('${item.id}', 1)" class="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-slate-700 font-bold text-base">+</button>
+                                    class="w-full text-center bg-transparent text-xs font-bold text-slate-900 dark:text-white focus:outline-none">
+                                <button type="button" onclick="adjustQty('${item.id}', 1)" class="w-7 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-slate-700 font-bold text-sm">+</button>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- 第三排：單件預估重量 & 大陸境內運費 -->
-                    <div class="grid grid-cols-12 gap-2.5 pt-0.5">
-                        <div class="col-span-7">
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-medium text-slate-500 dark:text-slate-400">單件重量 (kg)</label>
-                                <div class="flex gap-1">
-                                    <button type="button" onclick="setQuickWeight('${item.id}', 0.2)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-taobao-100 hover:text-taobao-700 transition-colors">0.2</button>
-                                    <button type="button" onclick="setQuickWeight('${item.id}', 0.5)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-taobao-100 hover:text-taobao-700 transition-colors">0.5</button>
-                                    <button type="button" onclick="setQuickWeight('${item.id}', 1.0)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-taobao-100 hover:text-taobao-700 transition-colors">1.0</button>
-                                </div>
-                            </div>
+                        <div class="col-span-4">
+                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">單件重量 (選填)</label>
                             <div class="relative">
                                 <input type="number" 
                                     id="weight-${item.id}"
                                     step="0.05" 
                                     inputmode="decimal" 
                                     value="${item.weightKg}" 
-                                    placeholder="0.3"
-                                    oninput="updateItemField('${item.id}', 'weightKg', this.value)"
-                                    class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-taobao-500">
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">kg</span>
-                            </div>
-                        </div>
-
-                        <div class="col-span-5">
-                            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">境內運費 (RMB)</label>
-                            <div class="relative">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">¥</span>
-                                <input type="number" 
-                                    step="0.5" 
-                                    inputmode="decimal" 
-                                    value="${item.cnShippingRmb}" 
                                     placeholder="0"
-                                    oninput="updateItemField('${item.id}', 'cnShippingRmb', this.value)"
-                                    class="w-full pl-6 pr-2 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-taobao-500">
+                                    oninput="updateItemField('${item.id}', 'weightKg', this.value)"
+                                    class="w-full pl-2.5 pr-6 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-taobao-500">
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">kg</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 卡片底部小計列 -->
+                    <!-- 品項小計列 -->
                     <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                        <span class="text-slate-400">品項小計 (含境內運)</span>
+                        <span class="text-slate-400">品項小計</span>
                         <div class="flex items-center gap-2">
-                            <span id="sub-rmb-${item.id}" class="font-semibold text-slate-600 dark:text-slate-300">¥ ${subRmb.toFixed(2)}</span>
+                            <span id="sub-rmb-${item.id}" class="font-bold text-slate-700 dark:text-slate-200">¥${subRmb.toFixed(2)}</span>
                             <span id="sub-twd-${item.id}" class="font-bold text-taobao-600 dark:text-taobao-400">≈ NT$ ${subTwd.toLocaleString()}</span>
                         </div>
                     </div>
@@ -852,104 +821,107 @@
         }
 
         // ==========================================
-        // 5. 核心報價演算法與總結更新
+        // 5. 核心計價演算法（嚴格執行 <=10kg 首續重 / >10kg 全重單價制）
         // ==========================================
         function calculateQuoteData() {
             let totalGoodsRmb = 0;
-            let rawTotalWeight = 0;
+            let itemsSumWeight = 0;
             let totalQty = 0;
 
             items.forEach(item => {
                 const price = parseFloat(item.priceRmb) || 0;
                 const qty = parseInt(item.qty) || 1;
                 const weight = parseFloat(item.weightKg) || 0;
-                const cnShip = parseFloat(item.cnShippingRmb) || 0;
 
-                totalGoodsRmb += (price * qty) + cnShip;
-                rawTotalWeight += (weight * qty);
+                totalGoodsRmb += (price * qty);
+                itemsSumWeight += (weight * qty);
                 totalQty += qty;
             });
 
-            // 1. 商品換算台幣
-            const goodsTwdRaw = totalGoodsRmb * settings.quoteRate;
-            const goodsTwd = Math.round(goodsTwdRaw);
+            // 判斷有效總重量（若覆寫總重有填寫大於等於 0 的數字則優先採用，否則採品項加總）
+            const hasOverride = overrideTotalWeight !== '' && !isNaN(parseFloat(overrideTotalWeight));
+            const effectiveRawWeight = hasOverride 
+                ? Math.max(0, parseFloat(overrideTotalWeight)) 
+                : itemsSumWeight;
 
-            // 2. 計算國際集運計費重量
-            let chargeableWeight = rawTotalWeight;
-            if (rawTotalWeight > 0) {
-                if (settings.weightRoundRule === 'ceil_half') {
-                    chargeableWeight = Math.ceil(rawTotalWeight * 2) / 2;
-                } else if (settings.weightRoundRule === 'ceil_int') {
-                    chargeableWeight = Math.ceil(rawTotalWeight);
-                }
-                if (chargeableWeight < settings.shipMinWeight) {
-                    chargeableWeight = settings.shipMinWeight;
-                }
-            } else {
-                chargeableWeight = 0;
-            }
+            // 1. 商品台幣小計
+            const goodsTwd = Math.round(totalGoodsRmb * settings.quoteRate);
 
-            const shipUnitRate = settings.shippingMethod === 'air' ? settings.airRate : settings.seaRate;
-            const intlShipTwd = Math.round(chargeableWeight * shipUnitRate);
+            // 2. 國際集運計算（固定計費單位 1 公斤，無條件進位 Math.ceil）
+            const profile = settings.shippingProfiles[settings.shippingMethod];
+            const firstW = Math.max(0.1, parseFloat(profile.firstWeightKg) || 1);
+            const firstFeeRmb = parseFloat(profile.firstWeightRmb) || 0;
+            const stepRateRmb = parseFloat(profile.stepWeightRmb) || 0;
 
-            // 3. 計算代購服務費
-            let serviceFeeTwd = 0;
-            let feeNote = '';
-            if (totalGoodsRmb > 0) {
-                if (settings.feeMode === 'percent') {
-                    serviceFeeTwd = Math.round(goodsTwdRaw * (settings.serviceFeePercent / 100));
-                    feeNote = `${settings.serviceFeePercent}%`;
-                } else if (settings.feeMode === 'fixed') {
-                    serviceFeeTwd = Math.round(settings.serviceFeeFixed);
-                    feeNote = `固定每單`;
+            let isBulkMode = false; // false: <=10kg 首重+續重制; true: >10kg 全重單價制
+            let chargeableWeight = 0;
+            let extraSteps = 0;
+            let intlShipRmb = 0;
+            let shipFormulaDesc = '';
+
+            if (effectiveRawWeight > 0) {
+                if (effectiveRawWeight <= 10) {
+                    // 【規則】當總重 <= 10 公斤時，套用「首重 + 續重」制
+                    isBulkMode = false;
+                    if (effectiveRawWeight <= firstW) {
+                        chargeableWeight = Math.ceil(firstW);
+                        extraSteps = 0;
+                        intlShipRmb = firstFeeRmb;
+                        shipFormulaDesc = `首重 ${firstW}kg ¥${firstFeeRmb}`;
+                    } else {
+                        // 續重公斤數 = Math.ceil(總重 - 首重公斤數)
+                        extraSteps = Math.ceil((effectiveRawWeight - firstW) - 1e-9);
+                        chargeableWeight = firstW + extraSteps;
+                        const extraFeeRmb = extraSteps * stepRateRmb;
+                        intlShipRmb = firstFeeRmb + extraFeeRmb;
+                        shipFormulaDesc = `首重 ¥${firstFeeRmb} + 續重 ${extraSteps}kg×¥${stepRateRmb}`;
+                    }
                 } else {
-                    // 比例含低消
-                    const percentFee = Math.round(goodsTwdRaw * (settings.serviceFeePercent / 100));
-                    serviceFeeTwd = Math.max(percentFee, Math.round(settings.serviceFeeFixed));
-                    feeNote = percentFee < settings.serviceFeeFixed 
-                        ? `低消 $${settings.serviceFeeFixed}` 
-                        : `${settings.serviceFeePercent}%`;
-                }
-            } else {
-                feeNote = settings.feeMode === 'fixed' ? '固定每單' : `${settings.serviceFeePercent}%`;
-            }
-
-            // 4. 台灣國內轉寄運費
-            const domesticTwd = Math.round(settings.domesticFee);
-
-            // 5. 總金額計算與進位
-            const unroundedTotal = goodsTwd + intlShipTwd + serviceFeeTwd + domesticTwd;
-            let finalTotalTwd = unroundedTotal;
-            if (totalGoodsRmb > 0 || domesticTwd > 0) {
-                if (settings.totalRoundRule === 'ceil_1') {
-                    finalTotalTwd = Math.ceil(unroundedTotal);
-                } else if (settings.totalRoundRule === 'round_1') {
-                    finalTotalTwd = Math.round(unroundedTotal);
-                } else if (settings.totalRoundRule === 'ceil_10') {
-                    finalTotalTwd = Math.ceil(unroundedTotal / 10) * 10;
+                    // 【規則】當總重 > 10 公斤時，取消首重續重制，全部重量以 1 公斤為單位無條件進位計算
+                    isBulkMode = true;
+                    chargeableWeight = Math.ceil(effectiveRawWeight - 1e-9);
+                    intlShipRmb = chargeableWeight * stepRateRmb;
+                    shipFormulaDesc = `全重 ${chargeableWeight}kg × ¥${stepRateRmb}/kg (無首重)`;
                 }
             }
 
-            // 6. 代購主內部實際成本與毛利試算
-            const actualGoodsCostTwd = Math.round(totalGoodsRmb * settings.costRate);
-            const exchangeSpreadProfit = goodsTwd - actualGoodsCostTwd;
-            const roundDiff = finalTotalTwd - unroundedTotal;
-            const netProfitTwd = exchangeSpreadProfit + serviceFeeTwd + roundDiff;
-            const profitMargin = finalTotalTwd > 0 ? ((netProfitTwd / finalTotalTwd) * 100).toFixed(1) : '0.0';
+            // 集運台幣金額 = Math.round(集運人民幣總額 × 報價匯率)
+            const intlShipTwd = Math.round(intlShipRmb * settings.quoteRate);
+
+            // 3. 代購服務費台幣 = Math.round(商品台幣小計 × 服務費比例 / 100)
+            const serviceFeeTwd = Math.round(goodsTwd * (settings.serviceFeePercent / 100));
+
+            // 4. 台灣國內運費台幣
+            const domesticTwd = Math.round(parseFloat(settings.domesticFee) || 0);
+
+            // 5. 客人應付總金額 (NT$)
+            const finalTotalTwd = goodsTwd + intlShipTwd + serviceFeeTwd + domesticTwd;
+
+            // 6. 代購主內部試算（僅在開啟眼睛圖示時顯示）
+            const totalRmbOutflow = totalGoodsRmb + intlShipRmb;
+            const actualRmbCostTwd = Math.round(totalRmbOutflow * settings.costRate);
+            const netProfitTwd = finalTotalTwd - actualRmbCostTwd - domesticTwd;
+            const profitMargin = finalTotalTwd > 0 
+                ? ((netProfitTwd / finalTotalTwd) * 100).toFixed(1) 
+                : '0.0';
 
             return {
                 totalQty,
                 totalGoodsRmb,
                 goodsTwd,
-                rawTotalWeight,
+                itemsSumWeight,
+                hasOverride,
+                effectiveRawWeight,
+                isBulkMode,
                 chargeableWeight,
-                shipUnitRate,
+                intlShipRmb,
                 intlShipTwd,
+                shipFormulaDesc,
                 serviceFeeTwd,
-                feeNote,
                 domesticTwd,
                 finalTotalTwd,
-                actualGoodsCostTwd,
+                totalRmbOutflow,
+                actualRmbCostTwd,
                 netProfitTwd,
                 profitMargin
             };
@@ -957,46 +929,65 @@
 
         function recalculateAll() {
             const data = calculateQuoteData();
+            const shipName = settings.shippingMethod === 'sea' ? '海快' : '空運';
 
-            // 更新商品總數徽章
-            document.getElementById('itemCountBadge').textContent = `${items.length} 項 / 共 ${data.totalQty} 件`;
+            // 更新品項數量徽章
+            document.getElementById('itemCountBadge').textContent = `${items.length} 項 / ${data.totalQty} 件`;
 
-            // 更新明細卡片
-            document.getElementById('summaryRateBadge').textContent = `匯率 ${settings.quoteRate}`;
-            document.getElementById('summaryTotalRmb').textContent = `(¥${data.totalGoodsRmb.toFixed(2)})`;
+            // 更新總重覆寫提示與計費狀態標籤
+            document.getElementById('itemsSumWeightHint').textContent = 
+                `留空則自動加總各品項重量（目前品項加總：${data.itemsSumWeight.toFixed(2)} kg）`;
+            document.getElementById('effectiveRawWeightDisplay').textContent = data.effectiveRawWeight.toFixed(2);
+            document.getElementById('chargeableWeightDisplay').textContent = data.chargeableWeight;
+
+            const statusBadge = document.getElementById('weightRuleStatusBadge');
+            if (data.isBulkMode) {
+                statusBadge.textContent = '>10kg 全重單價制 (無首重)';
+                statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300';
+            } else {
+                statusBadge.textContent = '≤10kg 首重+續重制';
+                statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300';
+            }
+
+            // 更新報價明細卡片
+            document.getElementById('summaryRateBadge').textContent = `報價匯率 ${settings.quoteRate}`;
+            document.getElementById('summaryTotalRmb').textContent = `(¥${data.totalGoodsRmb.toFixed(2)} RMB)`;
             document.getElementById('summaryGoodsTwd').textContent = `NT$ ${data.goodsTwd.toLocaleString()}`;
 
-            const shipName = settings.shippingMethod === 'air' ? '空運' : '海快';
-            const weightStr = data.rawTotalWeight !== data.chargeableWeight 
-                ? `實重${data.rawTotalWeight.toFixed(2)}→計${data.chargeableWeight.toFixed(2)}kg` 
-                : `${data.chargeableWeight.toFixed(2)}kg`;
-            document.getElementById('summaryWeightInfo').textContent = `(${shipName} · ${weightStr} × $${data.shipUnitRate})`;
+            const shipDetailText = data.effectiveRawWeight > 0
+                ? `${shipName} · 計費 ${data.chargeableWeight} kg (${data.shipFormulaDesc}) = ¥${data.intlShipRmb.toFixed(2)} RMB`
+                : `${shipName} · 計費 0 kg = ¥0.00 RMB`;
+            document.getElementById('summaryShipDetail').textContent = shipDetailText;
             document.getElementById('summaryIntlShipTwd').textContent = `NT$ ${data.intlShipTwd.toLocaleString()}`;
 
-            document.getElementById('summaryFeeNote').textContent = `(${data.feeNote})`;
+            document.getElementById('summaryFeeNote').textContent = `(${settings.serviceFeePercent}%)`;
             document.getElementById('summaryServiceTwd').textContent = `NT$ ${data.serviceFeeTwd.toLocaleString()}`;
 
             document.getElementById('summaryDomNote').textContent = `(${getDomesticName()})`;
             document.getElementById('summaryDomTwd').textContent = `NT$ ${data.domesticTwd.toLocaleString()}`;
 
-            // 更新內部利潤面板
+            // 更新內部試算面板
+            document.getElementById('actualTotalRmbDisplay').textContent = `¥${data.totalRmbOutflow.toFixed(2)} RMB`;
             document.getElementById('actualCostRateDisplay').textContent = settings.costRate;
-            document.getElementById('actualGoodsCostTwd').textContent = `NT$ ${data.actualGoodsCostTwd.toLocaleString()}`;
+            document.getElementById('actualRmbCostTwd').textContent = `NT$ ${data.actualRmbCostTwd.toLocaleString()}`;
+            document.getElementById('actualDomCostTwd').textContent = `NT$ ${data.domesticTwd.toLocaleString()}`;
+
             const sign = data.netProfitTwd >= 0 ? '+' : '';
             document.getElementById('estimatedNetProfit').textContent = `${sign} NT$ ${data.netProfitTwd.toLocaleString()}`;
-            document.getElementById('profitMarginBadge').textContent = `毛利率 ${data.profitMargin}%`;
+            document.getElementById('profitMarginBadge').textContent = `淨利率 ${data.profitMargin}%`;
 
-            // 更新底部懸浮總金額
+            // 更新底部客人應付總金額
             document.getElementById('finalTotalTwd').textContent = data.finalTotalTwd.toLocaleString();
         }
 
         // ==========================================
-        // 6. 一鍵複製報價單 (相容 iOS / WebView / iFrame)
+        // 6. 一鍵複製報價單（純文字、不含任何內部成本與淨利）
         // ==========================================
         function copyQuoteToClipboard() {
             const data = calculateQuoteData();
-            const shipName = settings.shippingMethod === 'air' ? '官方/私人空運' : '海快專線';
+            const shipName = settings.shippingMethod === 'sea' ? '海快' : '空運';
             const domName = getDomesticName();
+            const ruleModeLabel = data.isBulkMode ? '>10kg 全重單價制' : '≤10kg 首重+續重制';
 
             let lines = [];
             lines.push('🛍️ 【淘寶代購報價明細】');
@@ -1006,28 +997,27 @@
                 const name = item.name.trim() || `商品項目 #${idx + 1}`;
                 const price = parseFloat(item.priceRmb) || 0;
                 const qty = parseInt(item.qty) || 1;
-                const cnShip = parseFloat(item.cnShippingRmb) || 0;
-                const subRmb = (price * qty) + cnShip;
-                
-                let itemLine = `${idx + 1}. ${name} × ${qty}`;
-                itemLine += `\n   ¥${price.toFixed(2)}`;
-                if (cnShip > 0) itemLine += ` (+境內運 ¥${cnShip})`;
-                itemLine += ` = ¥${subRmb.toFixed(2)}`;
-                lines.push(itemLine);
+                const subRmb = price * qty;
+                lines.push(`${idx + 1}. ${name} × ${qty}｜¥${price.toFixed(2)} = ¥${subRmb.toFixed(2)} RMB`);
             });
 
             lines.push('━━━━━━━━━━━━━━');
-            lines.push(`• 商品總額：¥${data.totalGoodsRmb.toFixed(2)} (匯率 ${settings.quoteRate}) → NT$ ${data.goodsTwd.toLocaleString()}`);
-            lines.push(`• 國際集運：${shipName} 預估 ${data.chargeableWeight.toFixed(2)}kg → NT$ ${data.intlShipTwd.toLocaleString()}`);
-            lines.push(`• 代購服務費：NT$ ${data.serviceFeeTwd.toLocaleString()}`);
-            lines.push(`• 台灣寄送：${domName} → NT$ ${data.domesticTwd.toLocaleString()}`);
+            lines.push(`• 商品台幣小計：¥${data.totalGoodsRmb.toFixed(2)} RMB (匯率 ${settings.quoteRate}) → NT$ ${data.goodsTwd.toLocaleString()}`);
+            
+            if (data.effectiveRawWeight > 0) {
+                lines.push(`• 國際集運（${shipName}｜${ruleModeLabel}）：預估實重 ${data.effectiveRawWeight.toFixed(2)}kg → 計費 ${data.chargeableWeight}kg（${data.shipFormulaDesc} = ¥${data.intlShipRmb.toFixed(2)} RMB）→ NT$ ${data.intlShipTwd.toLocaleString()}`);
+            } else {
+                lines.push(`• 國際集運（${shipName}）：NT$ 0`);
+            }
+
+            lines.push(`• 代購服務費（${settings.serviceFeePercent}%）：NT$ ${data.serviceFeeTwd.toLocaleString()}`);
+            lines.push(`• 台灣國內運費（${domName}）：NT$ ${data.domesticTwd.toLocaleString()}`);
             lines.push('━━━━━━━━━━━━━━');
-            lines.push(`💰 報價總金額：NT$ ${data.finalTotalTwd.toLocaleString()}`);
-            lines.push('※ 國際運費依集運倉實際秤重為準，多退少補喔！');
+            lines.push(`💰 客人應付總金額：NT$ ${data.finalTotalTwd.toLocaleString()}`);
+            lines.push('※ 國際集運重量為預估值，實際依集運倉秤重為準，多退少補喔！');
 
             const textToCopy = lines.join('\n');
 
-            // 使用 textarea + execCommand('copy') 確保在所有環境與 iOS Safari 順暢複製
             const textArea = document.createElement('textarea');
             textArea.value = textToCopy;
             textArea.style.position = 'fixed';
@@ -1040,7 +1030,7 @@
             try {
                 const successful = document.execCommand('copy');
                 if (successful) {
-                    showToast('已複製報價明細，可直接貼上 LINE / IG！');
+                    showToast('已複製報價單，可直接貼上 LINE / IG / Threads！');
                 } else {
                     showToast('複製失敗，請手動選取', true);
                 }
@@ -1094,11 +1084,13 @@
 
         function executeResetItems() {
             items = [createEmptyItem()];
+            overrideTotalWeight = '';
+            document.getElementById('overrideTotalWeight').value = '';
             saveState();
             renderItems();
             recalculateAll();
             closeResetModal();
-            showToast('商品清單已重設');
+            showToast('已清空所有品項');
         }
 
         function escapeHtml(str) {
